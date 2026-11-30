@@ -92,8 +92,13 @@ def extract_mwir_features(bgr_img: np.ndarray, gray_img: np.ndarray, active_colo
     return float(mast_x), float(left_edge), float(right_edge), float(horizon_y), safe_mask
 
 def _clip_box(box, img_w, img_h):
+    """Clamp a bounding box (x_min, x_max, y_min, y_max) within image bounds with at least 1px size."""
     x_min, x_max, y_min, y_max = box
-    return max(0, min(x_min, img_w - 2)), max(x_min + 1, min(x_max, img_w)), max(0, min(y_min, img_h - 2)), max(y_min + 1, min(y_max, img_h))
+    cx_min = max(0, min(int(x_min), img_w - 2))
+    cx_max = max(cx_min + 1, min(int(x_max), img_w))
+    cy_min = max(0, min(int(y_min), img_h - 2))
+    cy_max = max(cy_min + 1, min(int(y_max), img_h))
+    return cx_min, cx_max, cy_min, cy_max
 
 
 # ----------------------------------------------------------------------------------

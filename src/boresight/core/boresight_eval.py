@@ -11,6 +11,8 @@ import numpy as np
 import pandas as pd
 from pathlib import Path
 
+from boresight.core.version import get_app_version
+
 def create_misalignment_plot(val_x, val_y, max_scale, unit, plot_type, title_text, save_path):
     fig = Figure(figsize=(3.4, 3.4), dpi=120)
     FigureCanvasAgg(fig)
@@ -192,7 +194,10 @@ def generate_report(df_input: pd.DataFrame, excel_output_path: str, sys_constant
                 ("MWIR Image Height", MWIR_IMG_H, "px", "Thermal Image Height Setting")
             ]
 
-            constants_start = 1
+            app_version = sys_constants.get('app_version') or get_app_version()
+
+            software_start = 0
+            constants_start = software_start + 3
             export_start = constants_start + len(constants) + 2
             DATA_START_ROW = export_start + 2
 
@@ -208,15 +213,18 @@ def generate_report(df_input: pd.DataFrame, excel_output_path: str, sys_constant
 
             worksheet.set_column('A:I', 18)
             worksheet.set_column('J:Z', 38)
-            
-            worksheet.merge_range('A1:T1', "CO-BORESIGHT MISALIGNMENT EXECUTION SHEET (PHYSICAL METERS-FIRST)", header_fmt)
-            
-            worksheet.write(constants_start, 0, "1. SYSTEM CONSTANTS", bold_fmt)
+
+            worksheet.write(software_start, 0, "1. SOFTWARE", bold_fmt)
+            worksheet.write(software_start + 1, 0, "Boresight Tool")
+            worksheet.write(software_start + 1, 1, app_version, input_fmt)
+            worksheet.write(software_start + 1, 2, "version")
+
+            worksheet.write(constants_start, 0, "2. SYSTEM CONSTANTS", bold_fmt)
             for r_idx, (param, val, unit, desc) in enumerate(constants, start=constants_start + 1):
                 worksheet.write(r_idx, 0, param); worksheet.write(r_idx, 1, val, input_fmt)
                 worksheet.write(r_idx, 2, unit); worksheet.write(r_idx, 3, desc)
 
-            worksheet.write(export_start, 0, "2. CO-BORESIGHT DATA EXPORT", bold_fmt)
+            worksheet.write(export_start, 0, "3. CO-BORESIGHT DATA EXPORT", bold_fmt)
             for col_idx, col_name in enumerate(df.columns):
                 worksheet.write(DATA_START_ROW-1, col_idx, col_name, header_fmt)
 
